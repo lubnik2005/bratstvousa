@@ -382,7 +382,7 @@
 							{#if errors.leaderId}<div class="field-error">{errors.leaderId}</div>{/if}
 							<p class="field-note">
 								Не из нашего региона? Напишите нам на
-								<a href="mailto:youth@bratstvousa.com">youth@bratstvousa.com</a>, чтобы связаться с
+								<a href="mailto:ibcyouth39@gmail.com">ibcyouth39@gmail.com</a>, чтобы связаться с
 								нами по поводу участия, и выберите <strong>Vadym Neyman</strong> в качестве ответственного.
 							</p>
 						</div>

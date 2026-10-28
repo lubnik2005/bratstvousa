@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendEmail } from '$lib/email';
-import { sendRegistrantApproved } from './camp';
+import { sendDuplicatePaymentNotice, sendRegistrantApproved, sendUnmatchedPayment } from './camp';
 import type { AppDatabase } from '$lib/server/db';
 
 vi.mock('$lib/email', () => ({
@@ -15,6 +15,36 @@ const registrant = {
 	email: 'john@example.com',
 	confirmationCode: 'CAMP-ABC12'
 };
+
+describe('camp support email', () => {
+	beforeEach(() => {
+		vi.mocked(sendEmail).mockClear();
+	});
+
+	it('directs unmatched payments to the camp inbox', async () => {
+		await sendUnmatchedPayment(db, { email: registrant.email });
+
+		expect(lastHtml()).toContain('href="mailto:ibcyouth39@gmail.com"');
+		expect(lastHtml()).not.toContain('youth@bratstvousa.com');
+	});
+
+	it('uses the camp inbox for duplicate-payment help and organizer notifications', async () => {
+		await sendDuplicatePaymentNotice(db, {
+			buyerEmail: registrant.email,
+			registrationId: 1,
+			confirmationCode: registrant.confirmationCode,
+			amountCents: 17500,
+			zeffyPaymentId: 'duplicate-payment',
+			existingZeffyPaymentId: 'original-payment'
+		});
+
+		const calls = vi.mocked(sendEmail).mock.calls;
+		expect(calls).toHaveLength(2);
+		expect(calls[0][3]).toContain('href="mailto:ibcyouth39@gmail.com"');
+		expect(calls[0][3]).not.toContain('youth@bratstvousa.com');
+		expect(calls[1][1]).toBe('ibcyouth39@gmail.com');
+	});
+});
 
 function lastHtml(): string {
 	const calls = vi.mocked(sendEmail).mock.calls;

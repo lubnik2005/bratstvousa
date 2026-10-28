@@ -502,7 +502,7 @@ describe('applyPayment decision logic (spec §11)', () => {
 		// One email to the buyer, one to the organizer.
 		const recipients = vi.mocked(sendEmail).mock.calls.map((c) => c[1]);
 		expect(recipients).toContain('john@example.com');
-		expect(recipients).toContain('youth@bratstvousa.com');
+		expect(recipients).toContain('ibcyouth39@gmail.com');
 		expect(recipients).toHaveLength(2);
 
 		// Replay of the duplicate webhook: no more emails, no more audit rows.
