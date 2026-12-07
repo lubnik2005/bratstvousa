@@ -36,7 +36,7 @@ export const actions: Actions = {
 				locals.db,
 				report.email,
 				`Статистика церкви за ${report.year} год получена`,
-				`<p>Спасибо! Ваш отчёт за ${report.year} год получен и сохранён. Повторно отправлять его не нужно.</p><p>Ваши ответы:</p><ul>${rows}<li>Кандидаты на служение: ${report.candidates ? 'Да' : 'Нет'}</li><li>Свой Дом молитвы: ${report.meetingHouse ? 'Да' : 'Нет'}</li></ul>`,
+				`<p>Спасибо! Ваш отчёт за ${report.year} год получен и сохранён. Повторно отправлять его не нужно.</p><p>Ваши ответы:</p><ul>${rows}<li>Свой Дом молитвы: ${report.meetingHouse ? 'Да' : 'Нет'}</li></ul>`,
 				{ privateReceipt: true }
 			);
 			return { success: true, confirmationSent: true };

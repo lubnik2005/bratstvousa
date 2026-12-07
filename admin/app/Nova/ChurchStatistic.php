@@ -40,7 +40,7 @@ class ChurchStatistic extends Resource
             Text::make('State')->sortable(),
             Number::make('Members', fn () => $this->numbers['members']),
             KeyValue::make('Reported counts', 'numbers')->onlyOnDetail(),
-            Boolean::make('Candidates for ministry', 'candidates'),
+            Text::make('Candidates for ministry', fn () => $this->resource->candidateCountLabel()),
             Boolean::make('Own house of prayer', 'meeting_house'),
             DateTime::make('Submitted', 'created_at')->sortable(),
             Text::make('Church leader', 'leader')->onlyOnDetail()->canSee($private),
@@ -68,8 +68,8 @@ class ChurchStatistic extends Resource
                 return [
                     'Report ID' => $report->id, 'Year' => $report->year,
                     'City' => $cell($report->city), 'State' => $cell($report->state),
-                    ...$report->numbers,
-                    'Candidates for ministry' => $report->candidates ? 'Yes' : 'No',
+                    ...\Illuminate\Support\Arr::except($report->numbers, ['candidates']),
+                    'Candidates for ministry' => $report->candidateCountLabel(),
                     'Own house of prayer' => $report->meeting_house ? 'Yes' : 'No',
                     'Submitted' => $report->created_at->toIso8601String(),
                 ];
