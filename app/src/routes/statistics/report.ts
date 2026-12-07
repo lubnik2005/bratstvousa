@@ -26,11 +26,10 @@ export function parseReport(data: FormData) {
 		phone = text('phone');
 	if ([city, state, leader].some((v) => !v || v.length > 150))
 		return { error: 'Укажите город, штат и ответственного за церковь.' };
-	if (!name && !email && !phone) return { error: 'Оставьте имя, телефон или электронную почту.' };
+	if (!email || email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email))
+		return { error: 'Укажите электронную почту для подтверждения.' };
 	if (
 		name.length > 150 ||
-		email.length > 254 ||
-		(email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) ||
 		(phone && (!/^[+\d ().-]{7,32}$/.test(phone) || phone.replace(/\D/g, '').length < 7))
 	)
 		return { error: 'Проверьте контактные данные.' };
@@ -51,7 +50,7 @@ export function parseReport(data: FormData) {
 			state,
 			leader,
 			name: name || null,
-			email: email || null,
+			email,
 			phone: phone || null,
 			numbers,
 			candidates: candidates === 'yes',
