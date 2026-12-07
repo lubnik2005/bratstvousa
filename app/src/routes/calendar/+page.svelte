@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { tick } from 'svelte';
+	import { onMount, tick } from 'svelte';
 	import { afterNavigate, replaceState } from '$app/navigation';
 	import { page } from '$app/stores';
 	import {
@@ -22,6 +22,16 @@
 	let ready = false;
 	let calendarPanel: HTMLElement;
 	let view = $page.url.searchParams.get('view') === 'month' ? 'month' : 'list';
+	let explicitView = ['list', 'month'].includes($page.url.searchParams.get('view') ?? '');
+	onMount(() => {
+		const desktop = window.matchMedia('(min-width: 992px)');
+		const chooseDefault = () => {
+			if (!explicitView) view = desktop.matches ? 'month' : 'list';
+		};
+		chooseDefault();
+		desktop.addEventListener('change', chooseDefault);
+		return () => desktop.removeEventListener('change', chooseDefault);
+	});
 	const initialDay = $page.url.searchParams.get('day');
 	let selectedDay =
 		initialDay &&
@@ -98,7 +108,7 @@
 			region: r,
 			ministry: m,
 			q,
-			view: mode === 'month' ? mode : '',
+			view: mode,
 			day
 		})) {
 			if (value && value !== 'all') url.searchParams.set(key, value);
@@ -156,7 +166,7 @@
 <div class="agenda">
 	<header class="agenda-heading">
 		<div>
-			<p class="kicker">Встречаемся. Общаемся. Возрастаем.</p>
+			<p class="kicker">Календарь объединения</p>
 			<h1>События</h1>
 		</div>
 	</header>
@@ -165,6 +175,7 @@
 			aria-pressed={view === 'list'}
 			on:click={() => {
 				view = 'list';
+				explicitView = true;
 				void syncUserAction();
 			}}>Список</button
 		>
@@ -172,6 +183,7 @@
 			aria-pressed={view === 'month'}
 			on:click={() => {
 				view = 'month';
+				explicitView = true;
 				void syncUserAction();
 			}}>Месяц</button
 		>
@@ -257,6 +269,12 @@
 						{:else}<span style={`grid-column: ${column + 1}; grid-row: 1`}></span>{/if}
 					{/each}
 					{#each week.bars as bar (`${bar.event.schemaName}:${bar.event.id}`)}
+						<a
+							class="desktop-event"
+							href={bar.event.url}
+							style={`grid-column: ${bar.first + 1} / ${bar.last + 2}; grid-row: ${bar.lane + 2}; --category: ${bar.event.backgroundColor}`}
+							title={`${bar.event.title}, ${eventDateLabel(bar.event)}`}>{bar.event.title}</a
+						>
 						<button
 							class="event-span"
 							class:span-start={bar.starts}
@@ -273,7 +291,10 @@
 				</div>
 			{/each}
 			<p class="calendar-hint">
-				Цветная полоса — событие и его продолжительность. Выберите день или полосу.
+				<span class="compact-hint"
+					>Цветная полоса — событие и его продолжительность. Выберите день или полосу.</span
+				>
+				<span class="desktop-hint">Выберите название события, чтобы открыть подробности.</span>
 			</p>
 		</section>
 	{/if}
@@ -332,6 +353,10 @@
 </div>
 
 <style>
+	.desktop-event,
+	.desktop-hint {
+		display: none;
+	}
 	.month-calendar {
 		scroll-margin-top: 18px;
 	}
@@ -346,7 +371,7 @@
 		font-size: 12px;
 		padding: 4px 12px;
 		border: 1px solid #d9d2c4;
-		border-radius: 20px;
+		border-radius: 3px;
 	}
 	.month-controls button:disabled {
 		opacity: 0.4;
@@ -386,28 +411,28 @@
 		display: flex;
 		padding: 4px;
 		gap: 4px;
-		background: #eae6dc;
-		border-radius: 12px;
+		background: var(--bs-paper-sunk);
+		border-radius: 3px;
 		margin-bottom: 16px;
 	}
 	.view-switch button {
 		flex: 1;
 		min-height: 44px;
 		border: 0;
-		border-radius: 9px;
+		border-radius: 3px;
 		background: transparent;
 		color: #665f52;
 	}
 	.view-switch button[aria-pressed='true'] {
 		background: #fffdf8;
 		color: #354f41;
-		box-shadow: 0 1px 4px #302f2910;
+		box-shadow: inset 0 -2px #354f41;
 		font-weight: 600;
 	}
 	.month-calendar {
 		padding: 16px 10px;
-		border: 1px solid #d8d1c3;
-		border-radius: 18px;
+		border: 1px solid var(--bs-rule-strong);
+		border-radius: 3px;
 		margin-top: 20px;
 		background: #fffdf8;
 	}
@@ -445,7 +470,7 @@
 	.calendar-day {
 		min-height: 44px;
 		border: 1px solid transparent;
-		border-radius: 10px;
+		border-radius: 3px;
 		background: transparent;
 		color: #302f29;
 		display: flex;
@@ -493,7 +518,7 @@
 	}
 	.today-button {
 		border: 1px solid #d9d2c4;
-		border-radius: 24px;
+		border-radius: 3px;
 		background: transparent;
 		padding: 10px 16px;
 		white-space: nowrap;
@@ -501,8 +526,8 @@
 	}
 	.agenda-filters {
 		padding: 18px;
-		background: #eae6dc;
-		border-radius: 18px;
+		background: var(--bs-paper-sunk);
+		border-radius: 3px;
 	}
 	.search-heading {
 		display: flex;
@@ -521,7 +546,7 @@
 		color: #58684e;
 		background: #f8f6ee;
 		padding: 3px 8px;
-		border-radius: 20px;
+		border-radius: 3px;
 		white-space: nowrap;
 	}
 	label span {
@@ -536,8 +561,8 @@
 		display: block;
 		width: 100%;
 		min-height: 46px;
-		border: 1px solid #d8d1c3;
-		border-radius: 10px;
+		border: 1px solid var(--bs-rule-strong);
+		border-radius: 3px;
 		background: #fffdf8;
 		padding: 10px 12px;
 		color: #302f29;
@@ -581,7 +606,7 @@
 		flex: 0 0 49px;
 		text-align: center;
 		background: #e9ecdf;
-		border-radius: 12px;
+		border-radius: 3px;
 		padding: 9px 4px;
 		color: #354f41;
 	}
@@ -634,7 +659,7 @@
 		padding: 12px 18px;
 		background: #354f41;
 		color: white;
-		border-radius: 10px;
+		border-radius: 3px;
 	}
 	@media (max-width: 480px) {
 		.agenda {
@@ -646,6 +671,72 @@
 		.kicker {
 			max-width: 190px;
 			line-height: 1.6;
+		}
+	}
+	@media (min-width: 992px) {
+		.agenda {
+			max-width: 1360px;
+		}
+		.view-switch {
+			width: 18rem;
+		}
+		.agenda-filters {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			column-gap: 1.5rem;
+			align-items: end;
+		}
+		.search-heading {
+			grid-column: 1;
+			grid-row: 1;
+		}
+		#event-search {
+			grid-column: 1;
+			grid-row: 2;
+		}
+		.filter-row {
+			grid-column: 2;
+			grid-row: 1 / 3;
+			margin-top: 0;
+		}
+		.calendar-week {
+			grid-template-rows: 2.3rem;
+			grid-auto-rows: auto;
+			align-content: start;
+			min-height: 7rem;
+			border-top: 1px solid var(--bs-rule);
+			background-image: linear-gradient(to right, var(--bs-rule) 1px, transparent 1px);
+			background-size: calc(100% / 7) 100%;
+		}
+		.calendar-day {
+			justify-self: start;
+			min-height: 32px;
+			min-width: 34px;
+			margin: 3px 5px;
+		}
+		.event-span,
+		.compact-hint {
+			display: none;
+		}
+		.desktop-hint {
+			display: inline;
+		}
+		.desktop-event {
+			display: block;
+			margin: 0 4px;
+			padding: 4px 7px;
+			border-inline-start: 3px solid var(--category);
+			background: var(--bs-paper-sunk);
+			color: #302f29;
+			font-size: 0.85rem;
+			line-height: 1.4;
+			overflow-wrap: anywhere;
+			text-decoration: none;
+		}
+		.desktop-event:hover,
+		.desktop-event:focus-visible {
+			text-decoration: underline;
+			color: #254734;
 		}
 	}
 </style>
