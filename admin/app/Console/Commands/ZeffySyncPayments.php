@@ -488,7 +488,7 @@ class ZeffySyncPayments extends Command
                 .'<p>Мы получили вашу оплату за Осенний молодёжный лагерь СЗР 2026, '
                 .'но не смогли связать её с регистрацией.</p>'
                 .'<p>Без регистрации участие в лагере невозможно. Пожалуйста, свяжитесь '
-                .'с Вадимом Нейманом, написав на <a href="mailto:youth@bratstvousa.com">youth@bratstvousa.com</a>, '
+                .'с Вадимом Нейманом, написав на <a href="mailto:ibcyouth39@gmail.com">ibcyouth39@gmail.com</a>, '
                 .'чтобы мы помогли решить этот вопрос.</p>'
                 .'<p>С благословением,<br>Команда Bratstvo USA</p>';
 
@@ -531,7 +531,7 @@ class ZeffySyncPayments extends Command
                     .$money
                     .'<p>Если вы хотели зарегистрировать другого человека, ему нужно заполнить '
                     .'собственную заявку на сайте — один код регистрации действует только для одного участника.</p>'
-                    .'<p>Вопросы: <a href="mailto:youth@bratstvousa.com">youth@bratstvousa.com</a></p>'
+                    .'<p>Вопросы: <a href="mailto:ibcyouth39@gmail.com">ibcyouth39@gmail.com</a></p>'
                     .'<p>С благословением,<br>Команда Bratstvo USA</p>';
 
                 Mail::html($html, function ($message) use ($buyerEmail) {
@@ -558,7 +558,7 @@ class ZeffySyncPayments extends Command
                 .'<p><em>Detected by the hourly zeffy:sync job.</em></p>';
 
             Mail::html($html, function ($message) use ($codeLabel) {
-                $message->to('youth@bratstvousa.com')->subject('[Camp] Duplicate payment for '.$codeLabel);
+                $message->to('ibcyouth39@gmail.com')->subject('[Camp] Duplicate payment for '.$codeLabel);
             });
         } catch (\Throwable $e) {
             Log::error('zeffy:sync duplicate organizer email failed', ['error' => $e->getMessage()]);

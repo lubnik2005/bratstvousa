@@ -90,7 +90,7 @@ won and the registration is untouched; the second one is only recorded as
 *Duplicate*. Two common causes:
 
 - **The same person paid twice / got two tickets.** Both the buyer and
-  `youth@bratstvousa.com` are emailed automatically. Open the registration
+  `ibcyouth39@gmail.com` are emailed automatically. Open the registration
   (Camp Registrations → the person → *Zeffy Payments* at the bottom, or filter
   the list by *Duplicate payment = Has duplicate*) to see both payments. Refund
   the **duplicate** in Zeffy — that is safe: the registration stays *Paid*.

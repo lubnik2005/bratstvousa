@@ -251,7 +251,7 @@ export async function sendUnmatchedPayment(db: AppDatabase, info: UnmatchedPayme
 		</p>
 		<p style="font-size:15px;line-height:1.6;margin:0 0 16px;">
 			Пожалуйста, свяжитесь с Вадимом Нейманом, написав на
-			<a href="mailto:youth@bratstvousa.com">youth@bratstvousa.com</a>, чтобы мы
+			<a href="mailto:ibcyouth39@gmail.com">ibcyouth39@gmail.com</a>, чтобы мы
 			помогли разобраться и оформить вашу регистрацию.
 		</p>
 	`);
@@ -269,7 +269,7 @@ export interface DuplicatePaymentInfo {
 	existingZeffyPaymentId: string;
 }
 
-const ORGANIZER_EMAIL = 'youth@bratstvousa.com';
+const ORGANIZER_EMAIL = 'ibcyouth39@gmail.com';
 
 function formatUsd(cents: number): string {
 	return `$${(cents / 100).toFixed(2)}`;
