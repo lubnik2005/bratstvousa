@@ -77,6 +77,7 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(\App\Nova\ChildrensFile::class),
                     MenuItem::resource(\App\Nova\ChildrensFileCategory::class),
                     MenuItem::resource(\App\Nova\FormSubmission::class),
+                    MenuItem::resource(\App\Nova\ChurchStatistic::class),
                 ]),
             ])->icon('globe-alt')->collapsable(),
 

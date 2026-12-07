@@ -1,6 +1,21 @@
 import { sqliteTable, text, integer } from 'drizzle-orm/sqlite-core';
 import { sql } from 'drizzle-orm';
 
+export const churchStatistics = sqliteTable('church_statistics', {
+	id: integer('id').primaryKey({ autoIncrement: true }),
+	year: integer('year').notNull(),
+	city: text('city').notNull(),
+	state: text('state').notNull(),
+	leader: text('leader').notNull(),
+	name: text('name'),
+	email: text('email'),
+	phone: text('phone'),
+	numbers: text('numbers', { mode: 'json' }).$type<Record<string, number>>().notNull(),
+	candidates: integer('candidates', { mode: 'boolean' }).notNull(),
+	meetingHouse: integer('meeting_house', { mode: 'boolean' }).notNull(),
+	createdAt: text('created_at').notNull().default(sql`CURRENT_TIMESTAMP`)
+});
+
 export const user = sqliteTable('user', {
 	id: text('id').primaryKey(),
 	age: integer('age'),
