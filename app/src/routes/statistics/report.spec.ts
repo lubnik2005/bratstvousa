@@ -16,15 +16,11 @@ function form() {
 }
 
 describe('2026 church report', () => {
-	it.each([
-		['name', 'Sender'],
-		['email', 'sender@example.org'],
-		['phone', '(206) 555-0123']
-	])('accepts %s as the only contact', (key, value) => {
+	it('accepts email as the only contact', () => {
 		const data = form();
-		data.set(key, value);
+		data.set('email', 'sender@example.org');
 		expect(parseReport(data).report).toMatchObject({
-			[key]: value,
+			email: 'sender@example.org',
 			year: 2026,
 			candidates: false,
 			meetingHouse: true,
@@ -32,7 +28,10 @@ describe('2026 church report', () => {
 		});
 	});
 	it('does not assume the church leader submitted the report', () => {
-		expect(parseReport(form()).report).toBeUndefined();
+		const data = form();
+		data.set('name', 'Sender');
+		data.set('phone', '(206) 555-0123');
+		expect(parseReport(data).report).toBeUndefined();
 	});
 	it.each([
 		['members', ''],
@@ -43,6 +42,7 @@ describe('2026 church report', () => {
 	])('rejects invalid %s', (key, value) => {
 		const data = form();
 		data.set('name', 'Sender');
+		data.set('email', 'sender@example.org');
 		data.set(key, value);
 		expect(parseReport(data).report).toBeUndefined();
 	});

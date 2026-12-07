@@ -18,7 +18,13 @@ import type { AppDatabase } from '$lib/server/db';
  * @param subject - Email subject
  * @param html - Email body (HTML)
  */
-export async function sendEmail(db: AppDatabase, to: string, subject: string, html: string) {
+export async function sendEmail(
+	db: AppDatabase,
+	to: string,
+	subject: string,
+	html: string,
+	options?: { privateReceipt: true }
+) {
 	const fromEmail = env.MAIL_FROM ?? 'noreply@bratstvousa.com';
 	const fromName = env.MAIL_FROM_NAME ?? 'Bratstvo USA';
 	const apiKey = env.RESEND_API_KEY;
@@ -26,6 +32,8 @@ export async function sendEmail(db: AppDatabase, to: string, subject: string, ht
 	const now = new Date().toISOString();
 
 	const markLogged = async (status: 'sent' | 'failed', lastError: string | null) => {
+		// Statistics contacts must not appear in the general admin email log.
+		if (options?.privateReceipt) return;
 		try {
 			await db.insert(emailLog).values({
 				toEmail: to,

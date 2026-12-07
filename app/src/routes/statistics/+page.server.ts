@@ -2,7 +2,8 @@ import { fail } from '@sveltejs/kit';
 import { dev } from '$app/environment';
 import { churchStatistics } from '$lib/server/db/schema';
 import { verifyTurnstile, TURNSTILE_ERROR_MESSAGE } from '$lib/server/turnstile';
-import { parseReport } from './report';
+import { counts, parseReport } from './report';
+import { sendEmail } from '$lib/email';
 import type { Actions } from './$types';
 
 export const actions: Actions = {
@@ -26,6 +27,21 @@ export const actions: Actions = {
 		} catch {
 			return fail(503, { error: 'Не удалось сохранить отчёт. Попробуйте отправить его позже.' });
 		}
-		return { success: true };
+		const report = parsed.report;
+		const rows = Object.entries(counts)
+			.map(([key, label]) => `<li>${label}: ${report.numbers[key]}</li>`)
+			.join('');
+		try {
+			await sendEmail(
+				locals.db,
+				report.email,
+				`Статистика церкви за ${report.year} год получена`,
+				`<p>Спасибо! Ваш отчёт за ${report.year} год получен и сохранён. Повторно отправлять его не нужно.</p><p>Ваши ответы:</p><ul>${rows}<li>Кандидаты на служение: ${report.candidates ? 'Да' : 'Нет'}</li><li>Свой Дом молитвы: ${report.meetingHouse ? 'Да' : 'Нет'}</li></ul>`,
+				{ privateReceipt: true }
+			);
+			return { success: true, confirmationSent: true };
+		} catch {
+			return { success: true, confirmationSent: false };
+		}
 	}
 };
