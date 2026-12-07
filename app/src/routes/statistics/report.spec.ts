@@ -8,7 +8,7 @@ function form() {
 		city: 'Seattle',
 		state: 'WA',
 		leader: 'Leader',
-		candidates: 'no',
+
 		meetingHouse: 'yes'
 	}))
 		data.set(key, value);
@@ -27,6 +27,12 @@ describe('2026 church report', () => {
 			numbers: { baptisms: 0 }
 		});
 	});
+	it('records the exact number of candidates', () => {
+		const data = form();
+		data.set('email', 'sender@example.org');
+		data.set('candidates', '4');
+		expect(parseReport(data).report?.numbers.candidates).toBe(4);
+	});
 	it('does not assume the church leader submitted the report', () => {
 		const data = form();
 		data.set('name', 'Sender');
@@ -37,6 +43,9 @@ describe('2026 church report', () => {
 		['members', ''],
 		['baptisms', '-1'],
 		['deacons', '1.5'],
+		['candidates', '-1'],
+		['candidates', '1.5'],
+		['candidates', ''],
 		['meetingHouse', ''],
 		['email', 'invalid']
 	])('rejects invalid %s', (key, value) => {

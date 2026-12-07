@@ -10,7 +10,8 @@ export const counts = {
 	teachers: 'Рукоположенные учители',
 	deacons: 'Диаконы',
 	ministers: 'Всего служителей',
-	ordinations: 'Рукоположены в 2026 году'
+	ordinations: 'Рукоположены в 2026 году',
+	candidates: 'Сколько сейчас в вашей церкви кандидатов на служение?'
 } as const;
 
 export function parseReport(data: FormData) {
@@ -39,10 +40,8 @@ export function parseReport(data: FormData) {
 			return { error: `${label}: введите целое число от 0 до 9999999.` };
 		numbers[key] = Number(text(key));
 	}
-	const candidates = text('candidates'),
-		meetingHouse = text('meetingHouse');
-	if (![candidates, meetingHouse].every((v) => ['yes', 'no'].includes(v)))
-		return { error: 'Ответьте на вопросы о кандидатах и Доме молитвы.' };
+	const meetingHouse = text('meetingHouse');
+	if (!['yes', 'no'].includes(meetingHouse)) return { error: 'Ответьте на вопрос о Доме молитвы.' };
 	return {
 		report: {
 			year: 2026,
@@ -53,7 +52,7 @@ export function parseReport(data: FormData) {
 			email,
 			phone: phone || null,
 			numbers,
-			candidates: candidates === 'yes',
+			candidates: numbers.candidates > 0,
 			meetingHouse: meetingHouse === 'yes'
 		}
 	};

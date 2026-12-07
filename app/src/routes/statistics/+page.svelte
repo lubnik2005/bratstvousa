@@ -8,6 +8,10 @@
 	let captcha = $state<Turnstile>();
 </script>
 
+{#snippet requiredLabel(text: string)}
+	<span>{text} <span aria-hidden="true">*</span></span>
+{/snippet}
+
 <svelte:head>
 	<title>Статистика церквей за 2026 год</title>
 	<meta name="robots" content="noindex, nofollow" />
@@ -18,12 +22,6 @@
 		<h1>Статистика церквей</h1>
 		<p>Заполните один отчёт от вашей церкви за 2026 год.</p>
 	</header>
-	<aside>
-		<strong>Предпочитаете бумажный бланк?</strong>
-		<a href="/forms/church-statistics-2026.pdf" download>Скачать PDF</a>. Чтобы узнать, куда
-		отправить заполненный бланк, напишите на
-		<a href="mailto:info@bratstovousa.com">info@bratstovousa.com</a>.
-	</aside>
 	{#if form?.success}
 		<section role="status">
 			<h2>Спасибо за отчёт!</h2>
@@ -49,12 +47,23 @@
 				};
 			}}
 		>
+			<p>Звёздочкой (*) отмечены обязательные поля.</p>
 			<fieldset>
 				<legend>01 · О церкви</legend>
 				<div class="fields">
-					<label>Город<input required name="city" maxlength="150" /></label>
-					<label>Штат<input required name="state" maxlength="150" /></label>
-					<label>Ответственный за церковь<input required name="leader" maxlength="150" /></label>
+					<label
+						>{@render requiredLabel('Город')}<input required name="city" maxlength="150" /></label
+					>
+					<label
+						>{@render requiredLabel('Штат')}<input required name="state" maxlength="150" /></label
+					>
+					<label
+						>{@render requiredLabel('Ответственный за церковь')}<input
+							required
+							name="leader"
+							maxlength="150"
+						/></label
+					>
 				</div>
 			</fieldset>
 			<fieldset>
@@ -63,7 +72,7 @@
 				<div class="fields">
 					{#each Object.entries(counts) as [key, label]}
 						<label
-							>{label}<input
+							>{@render requiredLabel(label)}<input
 								required
 								type="number"
 								name={key}
@@ -74,15 +83,14 @@
 							/></label
 						>
 					{/each}
-					{#each [['candidates', 'Есть ли кандидаты на служение?'], ['meetingHouse', 'Есть ли свой Дом молитвы?']] as [key, label]}
-						<label
-							>{label}<select required name={key}
-								><option value="">Выберите ответ</option><option value="yes">Да</option><option
-									value="no">Нет</option
-								></select
-							></label
+					<label
+						>{@render requiredLabel('Есть ли свой Дом молитвы?')}
+						<select required name="meetingHouse"
+							><option value="">Выберите ответ</option><option value="yes">Да</option><option
+								value="no">Нет</option
+							></select
 						>
-					{/each}
+					</label>
 				</div>
 			</fieldset>
 			<fieldset>
@@ -96,7 +104,7 @@
 					<label>Ваше имя<input name="name" autocomplete="name" maxlength="150" /></label>
 					<label>Телефон<input name="phone" type="tel" autocomplete="tel" maxlength="32" /></label>
 					<label
-						>Электронная почта<input
+						>{@render requiredLabel('Электронная почта')}<input
 							name="email"
 							required
 							type="email"
@@ -141,11 +149,7 @@
 	header p {
 		margin: 0;
 	}
-	aside {
-		background: #f5f1e6;
-		padding: 1rem;
-		margin: 1rem 0;
-	}
+
 	fieldset,
 	section {
 		margin: 2rem 0;
