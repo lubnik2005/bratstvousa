@@ -396,6 +396,16 @@ return [
         ],
         // General Events end
         // form submissions Start
+        'view church_statistics' => [
+            'display_name' => 'View and export church statistics',
+            'description' => 'Access reports and charts without personal details',
+            'group' => 'Statistics',
+        ],
+        'view church_statistics_contacts' => [
+            'display_name' => 'View private statistics contacts',
+            'description' => 'See submitter and church leader details on individual reports',
+            'group' => 'Statistics',
+        ],
         // form submissions Permissions
         'view form_submissions' => [
             'display_name' => 'View form submissions',

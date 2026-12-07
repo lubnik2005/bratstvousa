@@ -28,6 +28,8 @@ class Reservation extends Resource
 
     public static $group = 'Camp Paradise';
 
+    public static $with = ['event', 'room', 'cot.room'];
+
     public static function uriKey(): string
     {
         return 'paradise-reservations';
@@ -104,8 +106,12 @@ class Reservation extends Resource
                 ->help('Camper account this bed belongs to (shows on their camper page and in the portal).'),
 
             BelongsTo::make('Event', 'event', Event::class)->nullable()->sortable(),
-            BelongsTo::make('Room', 'room', Room::class)->nullable()->hideFromIndex(),
-            BelongsTo::make('Bed', 'cot', Cot::class)->nullable()->searchable()->hideFromIndex(),
+            BelongsTo::make('Room', 'room', Room::class)
+                ->nullable()
+                ->searchable()
+                ->withSubtitles()
+                ->sortable(),
+            BelongsTo::make('Bed', 'cot', Cot::class)->nullable()->searchable()->sortable(),
 
             DateTime::make('Held Until', 'held_until')->onlyOnDetail(),
             DateTime::make('Paid At', 'paid_at')->exceptOnForms(),

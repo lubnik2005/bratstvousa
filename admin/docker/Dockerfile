@@ -3,16 +3,16 @@
 ############################
 # Stage 1: composer deps
 ############################
-FROM php:8.4.27-cli-bookworm AS vendor
+FROM php:8.4.28-cli-bookworm AS vendor
 
 # Minimum fixed release for CVE-2026-109618 and CVE-2026-109619.
 RUN php -r 'exit(PHP_VERSION_ID >= 80427 && PHP_VERSION_ID < 80500 ? 0 : 1);'
 
 # System deps for composer + native ext builds
 RUN apt-get update && apt-get install -y --no-install-recommends \
-        git unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev \
+        git unzip libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev \
         libonig-dev libxml2-dev \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     && docker-php-ext-install -j"$(nproc)" gd zip bcmath exif pcntl \
     && rm -rf /var/lib/apt/lists/*
 
@@ -74,7 +74,7 @@ RUN npm run build
 ############################
 # Stage 3: runtime (php-fpm + nginx via supervisor)
 ############################
-FROM php:8.4.27-fpm-bookworm AS runtime-base
+FROM php:8.4.28-fpm-bookworm AS runtime-base
 
 RUN php -r 'exit(PHP_VERSION_ID >= 80427 && PHP_VERSION_ID < 80500 ? 0 : 1);'
 
@@ -83,9 +83,9 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
         nginx supervisor gosu sqlite3 curl \
-        libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libonig-dev libxml2-dev \
+        libzip-dev libpng-dev libjpeg-dev libfreetype6-dev libwebp-dev libonig-dev libxml2-dev \
         libicu-dev ca-certificates \
-    && docker-php-ext-configure gd --with-freetype --with-jpeg \
+    && docker-php-ext-configure gd --with-freetype --with-jpeg --with-webp \
     # intl is required by Nova's Currency field (NumberFormatter); the Symfony
     # polyfill throws MethodArgumentValueNotImplementedException without it.
     && docker-php-ext-install -j"$(nproc)" gd zip bcmath exif pcntl opcache intl \

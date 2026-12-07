@@ -118,7 +118,7 @@ class Event extends Resource
 
     public function lenses(NovaRequest $request): array
     {
-        return [];
+        return [new Lenses\EventRegistrationStats];
     }
 
     public function actions(NovaRequest $request): array

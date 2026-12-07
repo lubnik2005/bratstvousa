@@ -1,0 +1,49 @@
+import { describe, expect, it } from 'vitest';
+import { counts, parseReport } from './report';
+
+function form() {
+	const data = new FormData();
+	for (const key of Object.keys(counts)) data.set(key, '0');
+	for (const [key, value] of Object.entries({
+		city: 'Seattle',
+		state: 'WA',
+		leader: 'Leader',
+		candidates: 'no',
+		meetingHouse: 'yes'
+	}))
+		data.set(key, value);
+	return data;
+}
+
+describe('2026 church report', () => {
+	it.each([
+		['name', 'Sender'],
+		['email', 'sender@example.org'],
+		['phone', '(206) 555-0123']
+	])('accepts %s as the only contact', (key, value) => {
+		const data = form();
+		data.set(key, value);
+		expect(parseReport(data).report).toMatchObject({
+			[key]: value,
+			year: 2026,
+			candidates: false,
+			meetingHouse: true,
+			numbers: { baptisms: 0 }
+		});
+	});
+	it('does not assume the church leader submitted the report', () => {
+		expect(parseReport(form()).report).toBeUndefined();
+	});
+	it.each([
+		['members', ''],
+		['baptisms', '-1'],
+		['deacons', '1.5'],
+		['meetingHouse', ''],
+		['email', 'invalid']
+	])('rejects invalid %s', (key, value) => {
+		const data = form();
+		data.set('name', 'Sender');
+		data.set(key, value);
+		expect(parseReport(data).report).toBeUndefined();
+	});
+});

@@ -7,7 +7,7 @@ import {
 	registrationEvents,
 	cashEligibilityRules
 } from '$lib/server/db/schema';
-import { sendDuplicatePaymentNotice, sendUnmatchedPayment } from '$lib/server/email/camp';
+import { sendDuplicatePaymentNotice } from '$lib/server/email/camp';
 
 const ZEFFY_API_BASE = 'https://api.zeffy.com';
 const SIGNATURE_TOLERANCE_SECONDS = 5 * 60;
@@ -584,7 +584,7 @@ export async function applyPayment(
 		return;
 	}
 
-	// --- No match: record unmatched + email payer (only once) ---
+	// Unrelated Zeffy payments must never trigger youth-camp emails.
 	await upsertZeffyPayment(db, {
 		zeffyPaymentId,
 		payment,
@@ -595,17 +595,6 @@ export async function applyPayment(
 		matchStatus: 'unmatched',
 		now
 	});
-
-	if (!alreadyProcessed && buyerEmail) {
-		try {
-			await sendUnmatchedPayment(db, {
-				email: buyerEmail,
-				firstName: payment.buyer?.first_name ?? null
-			});
-		} catch (err) {
-			console.error('unmatched-payment email failed:', err);
-		}
-	}
 }
 
 /**

@@ -62,6 +62,14 @@ workflow) are **not** granted to existing roles automatically. Open each role
 under **Other → Roles → Edit** and tick the new boxes, otherwise the resource
 stays hidden for that role.
 
+## Church statistics
+
+Grant `view church_statistics` to reviewers for the **Content → Statistics** reports,
+charts and CSV downloads. Only reviewers also assigned `view church_statistics_contacts`
+can see the submitter's name, email, phone and church leader on the report detail page.
+The statistics CSV excludes all four fields even for contact reviewers. Charts count
+submitted reports, so a repeat submission is counted separately.
+
 ## Audit trail
 
 - Every save made through the panel is recorded by the auditing package and is

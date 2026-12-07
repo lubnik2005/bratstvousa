@@ -20,8 +20,7 @@ import {
 import type { AppDatabase } from './db';
 import { createHmac } from 'node:crypto';
 
-// The camp email module hits the real sendEmail (which writes to email_log and
-// calls Resend). Stub it so applyPayment's unmatched-path email is a no-op.
+// Prevent payment notification tests from writing email logs or calling Resend.
 vi.mock('$lib/email', () => ({
 	sendEmail: vi.fn(async () => ({ ok: true }))
 }));
@@ -229,7 +228,7 @@ describe('extractZeffyIdentifiers', () => {
 			description: 'PNW Youth Camp 2026',
 			discount: { code: 'TESTINGNIK', amount: 35000 },
 			payment_method: { type: 'free', brand: null, last4: null },
-			buyer: { email: 'lubnik2005@gmail.com', first_name: 'Nikita', last_name: 'Lubyanoy' },
+			buyer: { email: 'john@example.com', first_name: 'John', last_name: 'Doe' },
 			buyer_questions: [
 				{ question: 'Регистрационный Код (CAMP-XXXXX)', type: 'text', answer: 'CAMP-R9UEG' }
 			],
@@ -306,6 +305,7 @@ describe('applyPayment decision logic (spec §11)', () => {
 	let db: AppDatabase;
 	beforeEach(() => {
 		db = makeDb();
+		vi.mocked(sendEmail).mockClear();
 	});
 
 	async function getReg(id: number) {
@@ -316,6 +316,19 @@ describe('applyPayment decision logic (spec §11)', () => {
 	async function getEvents(id: number) {
 		return db.select().from(registrationEvents).where(eq(registrationEvents.registrationId, id));
 	}
+
+	it('records an unrelated payment without emailing the buyer', async () => {
+		await applyPayment(db, {
+			id: 'unrelated-payment',
+			status: 'succeeded',
+			amount: 5000,
+			buyer: { email: 'other-event@example.com' }
+		});
+
+		const payments = await db.select().from(zeffyPayments);
+		expect(payments[0].matchStatus).toBe('unmatched');
+		expect(sendEmail).not.toHaveBeenCalled();
+	});
 
 	it('online paid checkout -> ONLINE / PAID, due=0', async () => {
 		const id = await seedReg(db);
@@ -502,7 +515,7 @@ describe('applyPayment decision logic (spec §11)', () => {
 		// One email to the buyer, one to the organizer.
 		const recipients = vi.mocked(sendEmail).mock.calls.map((c) => c[1]);
 		expect(recipients).toContain('john@example.com');
-		expect(recipients).toContain('youth@bratstvousa.com');
+		expect(recipients).toContain('ibcyouth39@gmail.com');
 		expect(recipients).toHaveLength(2);
 
 		// Replay of the duplicate webhook: no more emails, no more audit rows.
