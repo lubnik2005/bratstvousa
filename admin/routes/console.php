@@ -8,9 +8,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote')->hourly();
 
-// Reconcile Zeffy payments hourly (safety net for the SvelteKit webhook).
-Schedule::command('zeffy:sync')->hourly()->withoutOverlapping();
-
 // Retry emails logged as failed (Resend free-tier safety net).
 Schedule::command('emails:retry')->hourly()->withoutOverlapping();
 

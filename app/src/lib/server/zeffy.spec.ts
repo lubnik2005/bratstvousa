@@ -20,8 +20,7 @@ import {
 import type { AppDatabase } from './db';
 import { createHmac } from 'node:crypto';
 
-// The camp email module hits the real sendEmail (which writes to email_log and
-// calls Resend). Stub it so applyPayment's unmatched-path email is a no-op.
+// Prevent payment notification tests from writing email logs or calling Resend.
 vi.mock('$lib/email', () => ({
 	sendEmail: vi.fn(async () => ({ ok: true }))
 }));
@@ -306,6 +305,7 @@ describe('applyPayment decision logic (spec §11)', () => {
 	let db: AppDatabase;
 	beforeEach(() => {
 		db = makeDb();
+		vi.mocked(sendEmail).mockClear();
 	});
 
 	async function getReg(id: number) {
@@ -316,6 +316,19 @@ describe('applyPayment decision logic (spec §11)', () => {
 	async function getEvents(id: number) {
 		return db.select().from(registrationEvents).where(eq(registrationEvents.registrationId, id));
 	}
+
+	it('records an unrelated payment without emailing the buyer', async () => {
+		await applyPayment(db, {
+			id: 'unrelated-payment',
+			status: 'succeeded',
+			amount: 5000,
+			buyer: { email: 'other-event@example.com' }
+		});
+
+		const payments = await db.select().from(zeffyPayments);
+		expect(payments[0].matchStatus).toBe('unmatched');
+		expect(sendEmail).not.toHaveBeenCalled();
+	});
 
 	it('online paid checkout -> ONLINE / PAID, due=0', async () => {
 		const id = await seedReg(db);

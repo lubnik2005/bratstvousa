@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { sendEmail } from '$lib/email';
-import { sendDuplicatePaymentNotice, sendRegistrantApproved, sendUnmatchedPayment } from './camp';
+import { sendDuplicatePaymentNotice, sendRegistrantApproved } from './camp';
 import type { AppDatabase } from '$lib/server/db';
 
 vi.mock('$lib/email', () => ({
@@ -19,13 +19,6 @@ const registrant = {
 describe('camp support email', () => {
 	beforeEach(() => {
 		vi.mocked(sendEmail).mockClear();
-	});
-
-	it('directs unmatched payments to the camp inbox', async () => {
-		await sendUnmatchedPayment(db, { email: registrant.email });
-
-		expect(lastHtml()).toContain('href="mailto:ibcyouth39@gmail.com"');
-		expect(lastHtml()).not.toContain('youth@bratstvousa.com');
 	});
 
 	it('uses the camp inbox for duplicate-payment help and organizer notifications', async () => {

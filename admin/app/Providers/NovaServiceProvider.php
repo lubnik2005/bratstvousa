@@ -95,6 +95,8 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
 
             MenuSection::make('Camp Paradise', [
                 MenuItem::resource(\App\Nova\Paradise\Event::class),
+                MenuItem::lens(\App\Nova\Paradise\Event::class, \App\Nova\Paradise\Lenses\EventRegistrationStats::class)
+                    ->canSee(fn ($request) => \App\Nova\Paradise\Event::authorizedToViewAny($request)),
                 MenuItem::resource(\App\Nova\Paradise\Reservation::class),
                 MenuItem::resource(\App\Nova\Paradise\Room::class),
                 MenuItem::resource(\App\Nova\Paradise\Cot::class),

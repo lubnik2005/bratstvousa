@@ -28,6 +28,8 @@ class Reservation extends Resource
 
     public static $group = 'Camp Paradise';
 
+    public static $with = ['event', 'room', 'cot.room'];
+
     public static function uriKey(): string
     {
         return 'paradise-reservations';
@@ -108,8 +110,8 @@ class Reservation extends Resource
                 ->nullable()
                 ->searchable()
                 ->withSubtitles()
-                ->hideFromIndex(),
-            BelongsTo::make('Bed', 'cot', Cot::class)->nullable()->searchable()->hideFromIndex(),
+                ->sortable(),
+            BelongsTo::make('Bed', 'cot', Cot::class)->nullable()->searchable()->sortable(),
 
             DateTime::make('Held Until', 'held_until')->onlyOnDetail(),
             DateTime::make('Paid At', 'paid_at')->exceptOnForms(),

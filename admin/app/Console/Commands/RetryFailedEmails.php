@@ -40,6 +40,8 @@ class RetryFailedEmails extends Command
 
         $rows = EmailLog::query()
             ->where('status', 'failed')
+            // Never retry retired youth-camp unmatched-payment notices.
+            ->where('subject', '!=', 'Проблема с оплатой — Осенний молодёжный лагерь СЗР 2026')
             ->where('attempts', '<', self::MAX_ATTEMPTS)
             ->orderBy('id')
             ->limit(self::PER_RUN)
