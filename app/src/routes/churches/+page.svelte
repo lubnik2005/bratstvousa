@@ -46,7 +46,7 @@
 
 <div class="directory">
 	<header>
-		<p class="kicker">Рядом и по всей стране</p>
+		<p class="kicker">Справочник общин</p>
 		<h1>Найти церковь</h1>
 		<p class="intro">Адреса домов молитвы и контакты общин.</p>
 	</header>
@@ -146,8 +146,8 @@
 	}
 	.search-panel {
 		padding: 20px;
-		background: #eae6dc;
-		border-radius: 18px;
+		background: var(--bs-paper-sunk);
+		border-radius: 3px;
 		display: grid;
 		gap: 8px;
 	}
@@ -162,8 +162,8 @@
 		min-height: 48px;
 		background: #fffdf8;
 		padding: 10px 12px;
-		border: 1px solid #d8d1c3;
-		border-radius: 10px;
+		border: 1px solid var(--bs-rule-strong);
+		border-radius: 3px;
 		font-size: 16px;
 		color: #302f29;
 	}
@@ -187,13 +187,11 @@
 	.church-grid {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 16px;
+		gap: 18px 3rem;
 	}
 	.church-card {
-		background: #fffdf7;
-		border: 1px solid #e0d9cb;
-		border-radius: 16px;
-		padding: 22px;
+		border-top: 1px solid var(--bs-rule-strong);
+		padding: 18px 0 8px;
 	}
 	.location {
 		color: #586b50;
@@ -229,8 +227,8 @@
 		justify-content: center;
 		padding: 10px 14px;
 		min-height: 44px;
-		border: 1px solid #d8d1c3;
-		border-radius: 10px;
+		border: 1px solid var(--bs-rule-strong);
+		border-radius: 3px;
 		font-size: 12px;
 		color: #354f41;
 		text-decoration: none;
@@ -242,6 +240,20 @@
 	}
 	.empty {
 		padding: 36px 0;
+	}
+	@media (min-width: 992px) {
+		.search-panel {
+			grid-template-columns: 2fr 1fr;
+			column-gap: 1.5rem;
+		}
+		.search-panel label {
+			grid-row: 1;
+		}
+		.search-panel input,
+		.search-panel select {
+			grid-row: 2;
+			margin: 0;
+		}
 	}
 	@media (max-width: 650px) {
 		.directory {

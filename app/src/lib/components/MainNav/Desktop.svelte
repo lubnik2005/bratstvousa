@@ -93,7 +93,7 @@
 							<div class="nav-item dropdown mega-menu position-static">
 								<button
 									type="button"
-									class="nav-link dropdown-toggle active"
+									class="nav-link dropdown-toggle"
 									on:click={() => (openMenu = openMenu === item.title ? null : item.title)}
 									aria-expanded={openMenu === item.title}
 								>
@@ -126,7 +126,7 @@
 							<div class="nav-item dropdown">
 								<button
 									type="button"
-									class="nav-link dropdown-toggle active"
+									class="nav-link dropdown-toggle"
 									on:click={() => (openMenu = openMenu === item.title ? null : item.title)}
 									aria-expanded={openMenu === item.title}
 								>
@@ -140,16 +140,16 @@
 							</div>
 						{/if}
 					{:else if item.href}
-						<a href={item.href} class="nav-item nav-link active">
+						<a
+							href={item.href}
+							class="nav-item nav-link"
+							class:active={$page.url.pathname === item.href}
+							aria-current={$page.url.pathname === item.href ? 'page' : undefined}
+						>
 							{item.title}
 						</a>
 					{:else if item.link}
-						<a
-							href={item.link}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="nav-item nav-link active"
-						>
+						<a href={item.link} target="_blank" rel="noopener noreferrer" class="nav-item nav-link">
 							{item.title}
 						</a>
 					{/if}
