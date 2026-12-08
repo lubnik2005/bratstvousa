@@ -177,6 +177,7 @@ cython_debug/
 
 
 .sass-cache/
+/.wrangler/cache/
 bg.webm
 bg_compressed_no_audio.webm
 html_templates/*
